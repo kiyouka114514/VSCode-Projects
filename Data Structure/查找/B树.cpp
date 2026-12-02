@@ -1,6 +1,8 @@
 #include <iostream>
 using namespace std;
 #define size 5 // 5阶B树
+#define minn (size+1)/2-1   // 非根结点数据个数下限，根结点下限为1
+
 typedef struct BTNode
 {
     int key[size + 1];            // 数据数组：从下标1开始
@@ -205,10 +207,91 @@ void InsertKeyOperation(BTree &t)
         }
     }
 }
+// 将数据从结点中删除
+void Remove(BTNode *z, int i)
+{
+    for (int j = i + 1; j <=z->keynum ;j++)
+    {
+        z->key[j - 1] = z->key[j];
+        z->ptr[j - 1] = z->ptr[j];
+    }
+    z->keynum--;
+}
+// 恢复结点（结点数据过少，进行合并）
+void Restore(BTree &t, BTNode *&z)
+{
+    // 此时z为非根结点
 
+
+}
+// 将结点从树中删除
+void DeleteBTree(BTree &t, BTNode *z, int i)
+{
+    // 如果z不是终端结点
+    if(z->ptr[0]!=nullptr)
+    {
+        // 找key[i]的中序遍历后继数据k1，把k1换到上面去
+        BTNode *q = z->ptr[i];
+        while(q->ptr[0]!=nullptr)
+        {
+            // 一直往左走
+            q = q->ptr[0];
+        }
+        int k1 = q->key[1];     
+        z->key[i] = k1;         // 把k1换到上面去
+        // 问题转换为删除q->key[1]
+        z = q;                  // z指向要删除的结点
+        i = 1;                  // 待删除数据的下标
+    }
+    // 上面操作把非终端结点删除转化为终端结点删除，以下为终端结点删除操作
+    Remove(z, i);
+
+    // 根结点为空时，全部删除完
+    if(z->fa==nullptr)
+    {
+        if(z->keynum<1)
+        {
+            t = nullptr;
+            delete z;
+            z = nullptr;
+        }
+    }
+    else
+    {
+        if(z->keynum<minn)
+        {
+            Restore(t, z);
+        }
+    }
+}
+// 删除
+void DeleteKeyOperation(BTree &t)
+{
+    int k;
+    Result r;
+    while(1)
+    {
+        cout << "请输入要删除的数据(输入-1退出)" << endl;
+        cin>>k;
+        if (k == -1)
+            break;
+        SearchBTree(t, k, r);
+        if(r.tag==0)
+        {
+            cout << "该数据不存在" << endl;
+        }
+        else
+        {
+            DeleteBTree(t, r.z, r.i);
+            cout << "删除成功,B树如下:" << endl;
+            PrintBTree(t, 1);
+        }
+    }
+}
 int main()
 {
     BTree t = nullptr;
-    InsertKeyOperation(t);
+    // InsertKeyOperation(t);
+    DeleteKeyOperation(t);
     return 0;
 }
