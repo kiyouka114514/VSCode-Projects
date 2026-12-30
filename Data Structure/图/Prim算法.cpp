@@ -1,7 +1,7 @@
 #include <iostream>
 using namespace std;
 #define INF 10001 // 模拟无限大
-/*给定一个带权无向连通图：该图中含有n个结点（10<=n<=100），m条边，n个结点的数据刚好是0~n-1
+/*给定一个带权无向连通图：该图中含有n个结点（10<=n<=100），m条边，n个结点的数据刚好是1~n
 求该图的最小生成树：从m条边中，选出n-1个结点，使得图连通并且边权和最小*/
 
 int n, m;
@@ -26,18 +26,19 @@ void Prim(){
         minn = -1;
         min_dist = INF;
         // 找出最小的dist
-        for (int j = 0; j < n;j++){
+        for (int j = 1; j <= n;j++){
             if(flag[j]==0 && dist[j]<min_dist){
                 min_dist = dist[j];
                 minn = j;
             }
         }
         // 插入到最小生成树中
+        if (minn == -1) break; // 图不连通，提前结束
         sum += min_dist;
         flag[minn] = 1;
 
         // 更新dist
-        for (int j = 0; j < n;j++){
+        for (int j = 1; j <= n;j++){
             if(flag[j]==0 && g[minn][j]<INF){
                 dist[j] = Minn(dist[j], g[minn][j]);
             }
@@ -49,9 +50,9 @@ int main()
 {
     cin >> n >> m;
     // 初始化
-    for (int i = 0; i < n;i++){
+    for (int i = 1; i <= n;i++){
         dist[i] = INF;
-        for (int j = 0; j < n;j++){
+        for (int j = 1; j <= n;j++){
             g[i][j] = INF;
         }
     }
